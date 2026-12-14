@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.env
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Models: the trained model IS a deliverable (Lab 1 requires the .pkl in the repo)
+# -> svd_model.pkl and metrics.json are committed; other experiments are ignored
+models/*.pkl
+!models/svd_model.pkl
+!models/.gitkeep
+
+# Data (MovieLens is downloaded / extracted by scripts/train_model.py)
+data/
+*.zip
+*.csv
+
+# Logs
+*.log
+
+# Docker
+.docker/
+
+# OS
+.DS_Store
+Thumbs.db

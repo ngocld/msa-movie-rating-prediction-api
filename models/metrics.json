@@ -1,0 +1,28 @@
+{
+  "algorithm": "SVD (Matrix Factorization, Collaborative Filtering)",
+  "dataset": "MovieLens 100K",
+  "n_ratings": 100000,
+  "n_users": 943,
+  "n_movies": 1682,
+  "rating_scale": [
+    1,
+    5
+  ],
+  "global_mean": 3.5299,
+  "hyperparameters": {
+    "n_factors": 100,
+    "n_epochs": 20,
+    "lr_all": 0.005,
+    "reg_all": 0.02
+  },
+  "random_state": 42,
+  "metrics": {
+    "cv_5fold_rmse": 0.935,
+    "cv_5fold_mae": 0.7372,
+    "holdout_rmse": 0.9352,
+    "holdout_mae": 0.7375
+  },
+  "trained_at": "2026-12-14T12:18:34+00:00",
+  "python_version": "3.10.11",
+  "surprise_version": "1.1.5"
+}

@@ -1,0 +1,7 @@
+# Text files: normalize to LF (scripts run inside Linux containers / CI)
+* text=auto eol=lf
+
+# Trained model: never apply line-ending conversion or diffs
+*.pkl binary
+*.zip binary
+*.png binary
