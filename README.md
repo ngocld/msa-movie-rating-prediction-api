@@ -1,13 +1,13 @@
-# Movie Rating Prediction API
+# Movie Rating Prediction API (`NHOM2-MSA37`)
 
-**DDM501 – Lab 1: First ML Product**
+**DDM501 – Lab 1: First ML Product** · Team: **Nhóm 2 – MSA37** ([members](#13-team))
 
 A production-style ML service that predicts the rating (1.0 – 5.0) a user would give
 to a movie. An SVD collaborative-filtering model trained on **MovieLens 100K** is
 wrapped in a **FastAPI** REST API, containerized with **Docker**, covered by a
 **pytest** suite and documented with **Swagger / OpenAPI**.
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](https://github.com/ngocld/msa-movie-rating-prediction-api/actions/workflows/ci.yml/badge.svg)](https://github.com/ngocld/msa-movie-rating-prediction-api/actions/workflows/ci.yml)
 
 ---
 
@@ -82,8 +82,8 @@ All errors share the same body: `{"error": "<code>", "detail": <message or list 
 ## 3. Installation
 
 ```bash
-git clone <your-repo-url>
-cd ddm501-lab1-starter
+git clone https://github.com/ngocld/msa-movie-rating-prediction-api.git
+cd msa-movie-rating-prediction-api
 
 # Create virtual environment with Python 3.10
 python3.10 -m venv venv            # Windows: py -3.10 -m venv venv
@@ -307,7 +307,7 @@ so that the app's lifespan (model loading) really runs.
 ## 9. Project Structure
 
 ```
-ddm501-lab1-starter/
+msa-movie-rating-prediction-api/
 ├── .github/workflows/ci.yml  # CI: tests + Docker build + health check
 ├── app/
 │   ├── __init__.py
@@ -326,6 +326,7 @@ ddm501-lab1-starter/
 │   ├── test_api.py           # API tests
 │   └── test_model.py         # Model wrapper tests
 ├── .dockerignore
+├── .gitattributes            # LF line endings; *.pkl treated as binary
 ├── .gitignore
 ├── docker-compose.yml
 ├── Dockerfile
@@ -349,6 +350,27 @@ ddm501-lab1-starter/
 
 Hyper-parameters: `n_factors=100, n_epochs=20, lr_all=0.005, reg_all=0.02, random_state=42`.
 These numbers match the published Surprise benchmark for SVD on ML-100K (RMSE ≈ 0.934).
+
+**Per-fold results** (5-fold CV, seeds fixed – re-running the script gives the same numbers):
+
+| Metric | Fold 1 | Fold 2 | Fold 3 | Fold 4 | Fold 5 | Mean ± Std |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| RMSE | 0.9346 | 0.9317 | 0.9416 | 0.9318 | 0.9352 | **0.9350 ± 0.0036** |
+| MAE | 0.7376 | 0.7345 | 0.7417 | 0.7347 | 0.7375 | **0.7372 ± 0.0026** |
+
+The spread between folds is small (std 0.0036), so the model's error is stable and does not
+depend on a lucky split.
+
+### Design decisions
+
+| Decision | Why |
+|---|---|
+| **Evaluate first, then refit on 100 % of the data** | 5-fold CV and the 80/20 hold-out measure the error on ratings the model has *not* seen. Those numbers are reported as-is. The served model is then trained again on all 100,000 ratings: every user and movie contributes to its biases and latent factors, and the reported metrics are not inflated because they were measured before the refit. |
+| **Two evaluations (CV + hold-out)** | CV gives a mean and a spread over 5 splits; the hold-out split is a quick sanity check. Both agree (0.9350 vs 0.9352). |
+| **Fixed seeds (`random_state=42`, `random`, `numpy`)** | Anyone re-running `train_model.py` gets the same folds, the same metrics and the same predictions (e.g. user 196 / movie 242 → 3.58). |
+| **Model + metrics committed** | `svd_model.pkl` is only 4.7 MB, so the repo runs right after `git clone` / `docker compose up`, without downloading the dataset. `metrics.json` is written by the same script run and served by `GET /model/info`. |
+| **Cold start instead of an error** | SVD with biases falls back to *global mean + known bias* for unknown IDs, so the API still answers and flags the case with `is_known_user` / `is_known_movie`. |
+| **Missing / corrupt model does not crash the API** | The app starts anyway: `/health` reports `unhealthy`, `/predict` returns `503 model_not_loaded`, and the Docker health check turns the container `unhealthy`. |
 
 **Latency** (Docker container, measured with 300 sequential requests to `POST /predict`):
 
@@ -392,9 +414,11 @@ loop is never blocked.
 
 ## 13. Team
 
-| Member | Student ID | Responsibilities |
-|---|---|---|
-| _Name 1_ | _ID_ | ML model & training script |
-| _Name 2_ | _ID_ | REST API & validation |
-| _Name 3_ | _ID_ | Docker & CI |
-| _Name 4_ | _ID_ | Tests & documentation |
+**Nhóm 2 – MSA37**
+
+| # | Member | Responsibilities |
+|:---:|---|---|
+| 1 | Trương Nguyễn Thắng Lợi | ML model & training script |
+| 2 | Lê Dũng Ngọc | REST API & validation |
+| 3 | Nguyễn Minh Trường | Docker & CI |
+| 4 | Hớn Vĩ Dân | Tests & documentation |
